@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>고려대학교 화정체육관 예약 시스템</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Pretendard:wght@300;400;600;700&display=swap');
+        body { font-family: 'Pretendard', sans-serif; background-color: #f8fafc; }
+        .glass-panel { background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.3); }
+        .hover-card:hover { transform: translateY(-5px); box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1); }
+        .transition-all { transition-property: all; transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1); transition-duration: 300ms; }
+    </style>
+</head>
+<body class="text-gray-800 antialiased min-h-screen flex flex-col">
+    <!-- Navigation -->
+    <nav class="bg-red-800 text-white shadow-lg sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <a href="#" onclick="navigateTo('view-home')" class="flex-shrink-0 flex items-center gap-2">
+                        <span class="font-bold text-xl tracking-tight">KU Sports</span>
+                    </a>
+                    <div class="hidden sm:ml-6 sm:flex sm:space-x-4">
+                        <a href="#" onclick="navigateTo('view-reservation')" class="px-3 py-2 rounded-md text-sm font-medium hover:bg-red-700 transition-colors">예약하기</a>
+                        <a href="#" onclick="navigateTo('view-mypage')" class="px-3 py-2 rounded-md text-sm font-medium hover:bg-red-700 transition-colors">마이페이지</a>
+                        <a href="#" id="nav-admin-link" onclick="navigateTo('view-admin')" class="hidden px-3 py-2 rounded-md text-sm font-medium hover:bg-red-700 transition-colors">관리자</a>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <span id="nav-user-name" class="text-sm font-medium hidden"></span>
+                    <a id="nav-login-btn" href="#" onclick="navigateTo('view-login')" class="bg-white text-red-800 hover:bg-gray-100 px-4 py-2 rounded-full text-sm font-bold shadow transition-colors">로그인</a>
+                    <button id="nav-logout-btn" onclick="logout()" class="hidden bg-red-900 text-white hover:bg-red-700 px-4 py-2 rounded-full text-sm font-bold shadow transition-colors">로그아웃</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="flex-grow relative">
+        
+        <!-- ================= HOME VIEW ================= -->
+        <div id="view-home" class="view-section">
+            <div class="relative bg-white overflow-hidden">
+                <div class="max-w-7xl mx-auto">
+                    <div class="relative z-10 pb-8 bg-white sm:pb-16 md:pb-20 lg:max-w-2xl lg:w-full lg:pb-28 xl:pb-32 pt-20">
+                        <main class="mt-10 mx-auto max-w-7xl px-4 sm:mt-12 sm:px-6 md:mt-16 lg:mt-20 lg:px-8 xl:mt-28">
+                            <div class="sm:text-center lg:text-left">
+                                <h1 class="text-4xl tracking-tight font-extrabold text-gray-900 sm:text-5xl md:text-6xl">
+                                    <span class="block xl:inline">고려대학교 체육시설</span>
+                                    <span class="block text-red-800 xl:inline">스마트 예약 시스템</span>
+                                </h1>
+                                <p class="mt-3 text-base text-gray-500 sm:mt-5 sm:text-lg sm:max-w-xl sm:mx-auto md:mt-5 md:text-xl lg:mx-0">
+                                    녹지운동장과 화정체육관의 공정하고 효율적인 사용. 실시간 잔여 슬롯을 확인하고 예약하세요.
+                                </p>
+                                <div class="mt-5 sm:mt-8 sm:flex sm:justify-center lg:justify-start">
+                                    <div class="rounded-md shadow">
+                                        <a href="#" onclick="navigateTo('view-reservation')" class="w-full flex items-center justify-center px-8 py-3 border border-transparent text-base font-medium rounded-md text-white bg-red-800 hover:bg-red-700 md:py-4 md:text-lg md:px-10 transition-colors">예약하기</a>
+                                    </div>
+                                    <div class="mt-3 sm:mt-0 sm:ml-3" id="home-login-btn">
+                                        <a href="#" onclick="navigateTo('view-login')" class="w-full flex items-center justify-center px-8 py-3 border border-transparent text-base font-medium rounded-md text-red-800 bg-red-100 hover:bg-red-200 md:py-4 md:text-lg md:px-10 transition-colors">로그인</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </main>
+                    </div>
+                </div>
+                <div class="lg:absolute lg:inset-y-0 lg:right-0 lg:w-1/2 bg-gray-50 flex items-center justify-center">
+                    <div class="w-full h-64 sm:h-72 md:h-96 lg:h-full bg-gradient-to-br from-red-800 to-red-900 opacity-90 flex items-center justify-center shadow-inner">
+                        <span class="text-white text-opacity-50 text-2xl font-bold tracking-widest">KU SPORTS ARENA</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-gray-50 py-16">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                        <div class="glass-panel p-6 rounded-2xl hover-card transition-all">
+                            <div class="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center mb-4"><svg class="w-6 h-6 text-red-800" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg></div>
+                            <h3 class="text-xl font-bold mb-2 text-gray-900">실시간 스케줄링</h3><p class="text-gray-600">사용일 기준 7일 전 동일 요일 정각에 새로운 예약 슬롯이 오픈됩니다.</p>
+                        </div>
+                        <div class="glass-panel p-6 rounded-2xl hover-card transition-all">
+                            <div class="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center mb-4"><svg class="w-6 h-6 text-red-800" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg></div>
+                            <h3 class="text-xl font-bold mb-2 text-gray-900">공정한 이용</h3><p class="text-gray-600">중복 점유 차단 및 동시성 제어를 통해 모든 학우에게 동등한 기회를 제공합니다.</p>
+                        </div>
+                        <div class="glass-panel p-6 rounded-2xl hover-card transition-all">
+                            <div class="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center mb-4"><svg class="w-6 h-6 text-red-800" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg></div>
+                            <h3 class="text-xl font-bold mb-2 text-gray-900">페널티 시스템</h3><p class="text-gray-600">노쇼 방지를 위해 누적 페널티 3점 이상 시 예약이 제한되어 클린한 문화를 조성합니다.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= LOGIN VIEW ================= -->
+        <div id="view-login" class="view-section hidden">
+            <div class="min-h-[80vh] flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
+                <div class="absolute top-0 left-0 w-full h-full overflow-hidden -z-10">
+                    <div class="absolute -top-40 -right-40 w-96 h-96 rounded-full bg-red-100 blur-3xl opacity-50"></div>
+                    <div class="absolute top-40 -left-40 w-96 h-96 rounded-full bg-red-50 blur-3xl opacity-50"></div>
+                </div>
+                <div class="max-w-md w-full space-y-8 glass-panel p-10 rounded-3xl shadow-xl">
+                    <div>
+                        <h2 class="mt-2 text-center text-3xl font-extrabold text-gray-900 tracking-tight">KUPID 통합 로그인</h2>
+                        <p class="mt-2 text-center text-sm text-gray-600">테스트를 위해 학번 10자리 (예: 2026130543)를 입력해주세요.</p>
+                    </div>
+                    <form class="mt-8 space-y-6" onsubmit="handleLogin(event)">
+                        <div class="rounded-md shadow-sm -space-y-px">
+                            <div>
+                                <label for="student-id" class="sr-only">학번</label>
+                                <input id="student-id" type="text" required class="appearance-none rounded-md relative block w-full px-3 py-4 border border-gray-300 placeholder-gray-500 text-gray-900 focus:outline-none focus:ring-red-800 focus:border-red-800 focus:z-10 sm:text-sm bg-white bg-opacity-50 transition-colors" placeholder="학번 10자리 입력 (예: 2026xxxxxx)">
+                            </div>
+                        </div>
+                        <div id="login-error-msg" class="text-red-600 text-sm font-medium text-center hidden"></div>
+                        <div>
+                            <button type="submit" class="group relative w-full flex justify-center py-3 px-4 border border-transparent text-sm font-bold rounded-md text-white bg-red-800 hover:bg-red-900 focus:outline-none transition-colors shadow-lg">로그인</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= RESERVATION VIEW ================= -->
+        <div id="view-reservation" class="view-section hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+            <div class="mb-8 border-b pb-4">
+                <h2 class="text-3xl font-extrabold text-gray-900 tracking-tight">시설 예약</h2>
+                <p class="mt-2 text-sm text-gray-600">실시간으로 잔여 슬롯을 확인하고 예약하세요.</p>
+            </div>
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <div class="lg:col-span-1 space-y-6">
+                    <div class="glass-panel p-6 rounded-2xl shadow-sm">
+                        <h3 class="text-lg font-bold text-gray-900 mb-4">1. 날짜 선택</h3>
+                        <input type="date" id="date-select" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-red-800 focus:border-red-800" onchange="fetchSlots()">
+                    </div>
+                    <div class="glass-panel p-6 rounded-2xl shadow-sm">
+                        <h3 class="text-lg font-bold text-gray-900 mb-4">2. 시설 및 구역 선택</h3>
+                        <div class="space-y-2" id="facility-list"></div>
+                    </div>
+                </div>
+                <div class="lg:col-span-2">
+                    <div class="glass-panel p-6 rounded-2xl shadow-sm min-h-[400px]">
+                        <h3 class="text-lg font-bold text-gray-900 mb-4">3. 시간 선택</h3>
+                        <div id="loading" class="hidden text-center py-10 text-gray-500">조회 중...</div>
+                        <div id="slots-container" class="grid grid-cols-2 sm:grid-cols-3 gap-4">
+                            <p class="col-span-full text-gray-500 text-center py-10">날짜와 시설을 선택해주세요.</p>
+                        </div>
+                    </div>
+                    <div id="reservation-form" class="mt-8 glass-panel p-6 rounded-2xl shadow-sm hidden transition-all">
+                        <h3 class="text-lg font-bold text-gray-900 mb-4 border-b pb-2">예약 확정</h3>
+                        <p class="text-sm text-gray-600 mb-4">선택한 슬롯: <span id="selected-slot-info" class="font-bold text-red-800"></span></p>
+                        <label class="flex items-start space-x-3 mb-6">
+                            <input type="checkbox" id="agree-terms" class="mt-1 h-4 w-4 text-red-800 rounded" onchange="toggleSubmit()">
+                            <span class="text-sm text-gray-600">[필수] 이용 규정에 동의합니다. 노쇼 시 페널티가 부여되며, 양도는 사전 승인 하에만 가능합니다.</span>
+                        </label>
+                        <div id="res-error" class="text-red-600 text-sm font-medium mb-4 hidden"></div>
+                        <button id="submit-btn" disabled class="w-full flex justify-center py-3 px-4 border border-transparent text-sm font-bold rounded-md text-white bg-red-800 opacity-50 cursor-not-allowed transition-colors shadow-lg" onclick="makeReservation()">예약하기</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= MYPAGE VIEW ================= -->
+        <div id="view-mypage" class="view-section hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+            <div class="mb-8 border-b pb-4">
+                <h2 class="text-3xl font-extrabold text-gray-900 tracking-tight">마이페이지</h2>
+                <p class="mt-2 text-sm text-gray-600">나의 예약 내역과 상태를 확인합니다.</p>
+            </div>
+            <div class="glass-panel p-6 rounded-2xl shadow-sm mb-8">
+                <h3 class="text-lg font-bold text-gray-900 mb-4">내 예약 내역</h3>
+                <div class="overflow-x-auto">
+                    <table class="min-w-full divide-y divide-gray-200">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">예약번호</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">시설</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">사용시간</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">상태</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">관리</th>
+                            </tr>
+                        </thead>
+                        <tbody id="res-tbody" class="bg-white divide-y divide-gray-200"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= ADMIN VIEW ================= -->
+        <div id="view-admin" class="view-section hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+            <div class="mb-8 border-b pb-4">
+                <h2 class="text-3xl font-extrabold text-gray-900 tracking-tight">관리자 백오피스</h2>
+                <p class="mt-2 text-sm text-gray-600">노쇼 관리 및 전체 예약 내역 조회</p>
+            </div>
+            <div class="glass-panel p-6 rounded-2xl shadow-sm">
+                <h3 class="text-lg font-bold text-gray-900 mb-4">전체 예약 내역 및 노쇼 관리</h3>
+                <div class="overflow-x-auto">
+                    <table class="min-w-full divide-y divide-gray-200">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">예약번호</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">사용자</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">시설</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">사용시간</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">상태</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">액션</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-tbody" class="bg-white divide-y divide-gray-200"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-gray-400 py-8">
+        <div class="max-w-7xl mx-auto px-4 text-center text-sm">
+            <p>&copy; 2026 Korea University Sports Facility Reservation System. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- Success Modal -->
+    <div id="success-modal" class="hidden fixed z-50 inset-0 overflow-y-auto">
+        <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+            <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity"></div>
+            <span class="hidden sm:inline-block sm:align-middle sm:h-screen">&#8203;</span>
+            <div class="inline-block align-bottom bg-white rounded-lg px-4 pt-5 pb-4 text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-sm sm:w-full sm:p-6">
+                <div>
+                    <div class="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-green-100">
+                        <svg class="h-6 w-6 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                    </div>
+                    <div class="mt-3 text-center sm:mt-5">
+                        <h3 class="text-lg leading-6 font-medium text-gray-900">예약 완료!</h3>
+                        <p class="text-sm text-gray-500 mt-2" id="modal-res-id"></p>
+                    </div>
+                </div>
+                <div class="mt-5 sm:mt-6">
+                    <button onclick="document.getElementById('success-modal').classList.add('hidden'); navigateTo('view-mypage');" class="inline-flex justify-center w-full rounded-md shadow-sm px-4 py-2 bg-red-800 text-base font-medium text-white hover:bg-red-700 sm:text-sm">예약 내역 확인</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script>
+        // Global State
+        let currentUser = null;
+        let selectedFacilityId = null;
+        let selectedSlotId = null;
+        let facilities = [];
+
+        document.addEventListener("DOMContentLoaded", () => {
+            initAuth();
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById("date-select").value = today;
+            loadFacilities();
+            navigateTo('view-home'); // Default view
+        });
+
+        // SPA Navigation
+        function navigateTo(viewId) {
+            // Check auth for protected routes
+            if ((viewId === 'view-reservation' || viewId === 'view-mypage') && !currentUser) {
+                alert("로그인이 필요합니다.");
+                navigateTo('view-login');
+                return;
+            }
+            if (viewId === 'view-admin' && (!currentUser || currentUser.student_id !== "admin001")) {
+                alert("관리자 권한이 없습니다.");
+                navigateTo('view-home');
+                return;
+            }
+
+            // Hide all views
+            document.querySelectorAll('.view-section').forEach(el => el.classList.add('hidden'));
+            // Show target view
+            document.getElementById(viewId).classList.remove('hidden');
+
+            // Trigger specific load logics
+            if (viewId === 'view-mypage') fetchMyReservations();
+            if (viewId === 'view-admin') fetchAdminReservations();
+            if (viewId === 'view-reservation') fetchSlots();
+        }
+
+        // Auth Logic
+        function initAuth() {
+            const userStr = localStorage.getItem("user");
+            if (userStr) {
+                currentUser = JSON.parse(userStr);
+                document.getElementById("nav-user-name").textContent = currentUser.name + "님";
+                document.getElementById("nav-user-name").classList.remove("hidden");
+                document.getElementById("nav-login-btn").classList.add("hidden");
+                document.getElementById("nav-logout-btn").classList.remove("hidden");
+                document.getElementById("home-login-btn").classList.add("hidden");
+                if (currentUser.student_id === "admin001") {
+                    document.getElementById("nav-admin-link").classList.remove("hidden");
+                }
+            } else {
+                currentUser = null;
+                document.getElementById("nav-user-name").classList.add("hidden");
+                document.getElementById("nav-login-btn").classList.remove("hidden");
+                document.getElementById("nav-logout-btn").classList.add("hidden");
+                document.getElementById("home-login-btn").classList.remove("hidden");
+                document.getElementById("nav-admin-link").classList.add("hidden");
+            }
+        }
+
+        async function handleLogin(e) {
+            e.preventDefault();
+            const studentId = document.getElementById("student-id").value;
+            const errorMsg = document.getElementById("login-error-msg");
+            errorMsg.classList.add("hidden");
+            try {
+                const response = await fetch(`/api/login?student_id=${studentId}`, { method: "POST" });
+                if (!response.ok) {
+                    const data = await response.json();
+                    throw new Error(data.detail || "로그인 실패");
+                }
+                const user = await response.json();
+                localStorage.setItem("user", JSON.stringify(user));
+                initAuth();
+                navigateTo('view-home');
+            } catch (err) {
+                errorMsg.textContent = err.message;
+                errorMsg.classList.remove("hidden");
+            }
+        }
+
+        function logout() {
+            localStorage.removeItem("user");
+            initAuth();
+            navigateTo('view-home');
+        }
+
+        // Reservation Logic
+        async function loadFacilities() {
+            try {
+                const res = await fetch("/api/facilities");
+                facilities = await res.json();
+                renderFacilities();
+            } catch (e) { console.error(e); }
+        }
+
+        function renderFacilities() {
+            const container = document.getElementById("facility-list");
+            container.innerHTML = "";
+            facilities.forEach(f => {
+                const btn = document.createElement("button");
+                btn.className = `w-full text-left px-4 py-3 border rounded-lg transition-colors focus:outline-none ${selectedFacilityId === f.id ? 'bg-red-50 border-red-800 text-red-800 font-bold' : 'bg-white border-gray-200 text-gray-700 hover:bg-gray-50'}`;
+                btn.innerHTML = `<div class="font-medium">${f.name}</div><div class="text-xs mt-1 text-gray-500">${f.zone}</div>`;
+                btn.onclick = () => {
+                    selectedFacilityId = f.id;
+                    renderFacilities();
+                    fetchSlots();
+                };
+                container.appendChild(btn);
+            });
+        }
+
+        async function fetchSlots() {
+            if (!selectedFacilityId) return;
+            const dateStr = document.getElementById("date-select").value;
+            const container = document.getElementById("slots-container");
+            const loading = document.getElementById("loading");
+            const resForm = document.getElementById("reservation-form");
+            
+            container.innerHTML = "";
+            loading.classList.remove("hidden");
+            resForm.classList.add("hidden");
+            selectedSlotId = null;
+
+            try {
+                const res = await fetch(`/api/slots?facility_id=${selectedFacilityId}&date_str=${dateStr}`);
+                const slots = await res.json();
+                loading.classList.add("hidden");
+                
+                if (slots.length === 0) {
+                    container.innerHTML = `<p class="col-span-full text-gray-500 text-center py-10">해당 날짜에 예약 가능한 슬롯이 없습니다.</p>`;
+                    return;
+                }
+
+                slots.forEach(s => {
+                    const d = new Date(s.start_time);
+                    const timeStr = `${d.getHours().toString().padStart(2, '0')}:${d.getMinutes().toString().padStart(2, '0')}`;
+                    const btn = document.createElement("button");
+                    btn.className = "px-4 py-3 border border-gray-200 rounded-lg hover:border-red-800 hover:text-red-800 focus:outline-none transition-colors bg-white font-medium text-gray-700";
+                    btn.textContent = timeStr;
+                    btn.onclick = () => {
+                        Array.from(container.children).forEach(c => {
+                            c.classList.remove('bg-red-800', 'text-white', 'border-red-800');
+                            c.classList.add('bg-white', 'text-gray-700', 'hover:border-red-800', 'hover:text-red-800');
+                        });
+                        btn.classList.remove('bg-white', 'text-gray-700', 'hover:border-red-800', 'hover:text-red-800');
+                        btn.classList.add('bg-red-800', 'text-white', 'border-red-800');
+                        selectedSlotId = s.id;
+                        const f = facilities.find(x => x.id === selectedFacilityId);
+                        document.getElementById("selected-slot-info").textContent = `${f.name} ${f.zone} | ${dateStr} ${timeStr}`;
+                        resForm.classList.remove("hidden");
+                    };
+                    container.appendChild(btn);
+                });
+            } catch (e) {
+                loading.classList.add("hidden");
+                container.innerHTML = `<p class="col-span-full text-red-500 text-center py-10">오류가 발생했습니다.</p>`;
+            }
+        }
+
+        function toggleSubmit() {
+            const checked = document.getElementById("agree-terms").checked;
+            const btn = document.getElementById("submit-btn");
+            if (checked) {
+                btn.disabled = false;
+                btn.classList.remove("opacity-50", "cursor-not-allowed");
+                btn.classList.add("hover:bg-red-900");
+            } else {
+                btn.disabled = true;
+                btn.classList.add("opacity-50", "cursor-not-allowed");
+                btn.classList.remove("hover:bg-red-900");
+            }
+        }
+
+        async function makeReservation() {
+            const errorMsg = document.getElementById("res-error");
+            errorMsg.classList.add("hidden");
+            try {
+                const res = await fetch(`/api/reservations?student_id=${currentUser.student_id}`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ slot_id: selectedSlotId, agree_to_terms: document.getElementById("agree-terms").checked })
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.detail || "예약에 실패했습니다.");
+                
+                document.getElementById("modal-res-id").textContent = `예약번호: ${data.reservation_id}`;
+                document.getElementById("success-modal").classList.remove("hidden");
+                fetchSlots(); // Refresh slots
+            } catch (err) {
+                errorMsg.textContent = err.message;
+                errorMsg.classList.remove("hidden");
+            }
+        }
+
+        // MyPage Logic
+        async function fetchMyReservations() {
+            const tbody = document.getElementById("res-tbody");
+            try {
+                const res = await fetch(`/api/my-reservations?student_id=${currentUser.student_id}`);
+                const data = await res.json();
+                tbody.innerHTML = "";
+                if (data.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="5" class="px-6 py-10 text-center text-gray-500">예약 내역이 없습니다.</td></tr>`;
+                    return;
+                }
+                data.forEach(r => {
+                    let statusSpan = '', actionBtn = '';
+                    if (r.status === 'CONFIRMED') {
+                        statusSpan = `<span class="px-2 inline-flex text-xs font-semibold rounded-full bg-green-100 text-green-800">예약완료</span>`;
+                        actionBtn = `<button onclick="cancelReservation('${r.reservation_id}')" class="text-red-600 hover:text-red-900 text-sm font-medium">취소하기</button>`;
+                    } else if (r.status === 'CANCELLED') {
+                        statusSpan = `<span class="px-2 inline-flex text-xs font-semibold rounded-full bg-gray-100 text-gray-800">취소됨</span>`;
+                    } else if (r.status === 'NOSHOW') {
+                        statusSpan = `<span class="px-2 inline-flex text-xs font-semibold rounded-full bg-red-100 text-red-800">노쇼</span>`;
+                    }
+                    tbody.innerHTML += `
+                        <tr>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">${r.reservation_id}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${r.facility_name} ${r.zone}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${r.start_time} ~ ${r.end_time.split(" ")[1]}</td>
+                            <td class="px-6 py-4 whitespace-nowrap">${statusSpan}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">${actionBtn}</td>
+                        </tr>
+                    `;
+                });
+            } catch (e) { console.error(e); }
+        }
+
+        async function cancelReservation(resId) {
+            if (!confirm("정말 예약을 취소하시겠습니까?")) return;
+            try {
+                const res = await fetch(`/api/reservations/${resId}?student_id=${currentUser.student_id}`, { method: "DELETE" });
+                if (!res.ok) {
+                    const data = await res.json();
+                    alert(data.detail || "취소 실패");
+                    return;
+                }
+                alert("취소되었습니다.");
+                fetchMyReservations();
+            } catch (e) { console.error(e); }
+        }
+
+        // Admin Logic
+        async function fetchAdminReservations() {
+            const tbody = document.getElementById("admin-tbody");
+            try {
+                const res = await fetch(`/api/admin/reservations`);
+                const data = await res.json();
+                tbody.innerHTML = "";
+                data.forEach(r => {
+                    let statusSpan = '', actionBtn = '';
+                    if (r.status === 'CONFIRMED') {
+                        statusSpan = `<span class="px-2 inline-flex text-xs font-semibold rounded-full bg-green-100 text-green-800">예약완료</span>`;
+                        actionBtn = `<button onclick="markNoShow('${r.reservation_id}')" class="text-red-600 hover:text-red-900 text-sm font-medium bg-red-50 px-3 py-1 rounded">노쇼처리</button>`;
+                    } else if (r.status === 'CANCELLED') {
+                        statusSpan = `<span class="px-2 inline-flex text-xs font-semibold rounded-full bg-gray-100 text-gray-800">취소됨</span>`;
+                    } else if (r.status === 'NOSHOW') {
+                        statusSpan = `<span class="px-2 inline-flex text-xs font-semibold rounded-full bg-red-100 text-red-800">노쇼</span>`;
+                    }
+                    tbody.innerHTML += `
+                        <tr>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${r.reservation_id}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${r.user_name} (${r.user_id})</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${r.facility}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${r.time}</td>
+                            <td class="px-6 py-4 whitespace-nowrap">${statusSpan}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">${actionBtn}</td>
+                        </tr>
+                    `;
+                });
+            } catch (e) { console.error(e); }
+        }
+
+        async function markNoShow(resId) {
+            if (!confirm("노쇼 처리하시겠습니까? 사용자에게 페널티가 부여됩니다.")) return;
+            try {
+                const res = await fetch(`/api/admin/noshow/${resId}`, { method: "POST" });
+                if (!res.ok) return alert("처리 실패");
+                alert("노쇼 처리 완료");
+                fetchAdminReservations();
+            } catch (e) { console.error(e); }
+        }
+    </script>
+</body>
+</html>
